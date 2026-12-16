@@ -1,14 +1,20 @@
-import { renderHook } from '@testing-library/react';
+import { renderHook, act } from '@testing-library/react';
 import { DEFAULT_RENDER_OPTIONS } from '~/support/testHelpers';
 
 import useBulkSelect from './useBulkSelect';
 
-jest.mock('../useTableState/hooks/useStateCallbacks', () => ({
-  __esModule: true,
-  default: () => ({
-    current: { resetSelection: () => {} },
-  }),
-}));
+jest.mock('../useTableState/hooks/useStateCallbacks', () => {
+  const callbacks = { current: { resetSelection: () => {} } };
+
+  return {
+    __esModule: true,
+    default: () => callbacks,
+  };
+});
+
+const stateCallbacks = jest.requireMock(
+  '../useTableState/hooks/useStateCallbacks',
+).default;
 
 describe('useBulkSelect', () => {
   const defaultOptions = {
@@ -105,5 +111,56 @@ describe('useBulkSelect', () => {
     );
 
     expect(result.current.enableBulkSelect).toBe(false);
+  });
+
+  it('resets to an empty selection when nothing was initially selected', () => {
+    const { result } = renderHook(
+      () =>
+        useBulkSelect({
+          ...defaultOptions,
+          total: 2,
+          itemIdsInTable: () => ['ID', 'ID2'],
+          itemIdsOnPage: ['ID', 'ID2'],
+        }),
+      DEFAULT_RENDER_OPTIONS,
+    );
+
+    act(() => {
+      result.current.select('ID');
+    });
+
+    expect(result.current.selectedIds).toEqual(['ID']);
+
+    act(() => {
+      stateCallbacks().current.resetSelection();
+    });
+
+    expect(result.current.selectedIds).toEqual([]);
+  });
+
+  it('resets to the initially selected items', () => {
+    const { result } = renderHook(
+      () =>
+        useBulkSelect({
+          ...defaultOptions,
+          total: 2,
+          selected: ['ID'],
+          itemIdsInTable: () => ['ID', 'ID2'],
+          itemIdsOnPage: ['ID', 'ID2'],
+        }),
+      DEFAULT_RENDER_OPTIONS,
+    );
+
+    act(() => {
+      result.current.select('ID2');
+    });
+
+    expect(result.current.selectedIds).toEqual(['ID2', 'ID']);
+
+    act(() => {
+      stateCallbacks().current.resetSelection();
+    });
+
+    expect(result.current.selectedIds).toEqual(['ID']);
   });
 });

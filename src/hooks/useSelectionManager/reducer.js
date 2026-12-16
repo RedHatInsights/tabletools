@@ -75,17 +75,15 @@ const toggle = (state, action) => {
 
 const reset = (state, action) => {
   if (action.withGroups) {
-    return {
-      ...(action.group
-        ? {
-            ...state,
-            [action.group]: action.initialSelection,
-          }
-        : action.initialSelection || {}),
-    };
+    return action.group
+      ? cleanEmpty({
+          ...state,
+          [action.group]: action.initialSelection,
+        })
+      : { ...(action.initialSelection || {}) };
   } else {
     return {
-      default: action.initialSelection,
+      default: action.initialSelection || [],
     };
   }
 };

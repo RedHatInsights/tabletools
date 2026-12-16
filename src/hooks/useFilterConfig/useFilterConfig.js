@@ -92,7 +92,7 @@ const useFilterConfig = (options) => {
     [selectionActions],
   );
 
-  useCallbacksCallback('resetFilters', selectionActions.rest);
+  useCallbacksCallback('resetFilters', selectionActions.reset);
   useCallbacksCallback('clearFilters', selectionActions.clear);
   useCallbacksCallback('setFilter', setFilter);
 

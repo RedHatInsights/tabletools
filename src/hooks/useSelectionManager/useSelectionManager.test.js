@@ -78,6 +78,22 @@ describe('useSelectionManager', () => {
 
       expect(result.current.selection).toEqual(defaultArguments[0]);
     });
+
+    it('resets to an empty selection when nothing was initially selected', () => {
+      const { result } = renderHook(() => useSelectionManager());
+
+      act(() => {
+        result.current.set([0, 9, 8]);
+      });
+
+      expect(result.current.selection).toEqual([0, 9, 8]);
+
+      act(() => {
+        result.current.reset();
+      });
+
+      expect(result.current.selection).toEqual([]);
+    });
   });
 
   describe('withGroups true', () => {
@@ -186,6 +202,48 @@ describe('useSelectionManager', () => {
       });
 
       expect(result.current.selection).toEqual(initialSelection);
+    });
+
+    it('removes a group that had no initial selection when resetting it', () => {
+      const { result } = renderHook(() =>
+        useSelectionManager(...defaultArguments),
+      );
+
+      act(() => {
+        result.current.set([5, 6], 'group3');
+      });
+
+      expect(result.current.selection).toEqual({
+        ...initialSelection,
+        group3: [5, 6],
+      });
+
+      act(() => {
+        result.current.reset('group3');
+      });
+
+      expect(Object.keys(result.current.selection)).toEqual(
+        Object.keys(initialSelection),
+      );
+      expect(result.current.selection).toStrictEqual(initialSelection);
+    });
+
+    it('resets a group when nothing was initially selected', () => {
+      const { result } = renderHook(() =>
+        useSelectionManager(undefined, { withGroups: true }),
+      );
+
+      act(() => {
+        result.current.set([5, 6], 'group1');
+      });
+
+      expect(result.current.selection).toEqual({ group1: [5, 6] });
+
+      act(() => {
+        result.current.reset('group1');
+      });
+
+      expect(result.current.selection).toStrictEqual({});
     });
   });
 });
