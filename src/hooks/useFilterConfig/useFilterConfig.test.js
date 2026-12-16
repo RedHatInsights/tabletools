@@ -3,6 +3,7 @@ import { renderHook, act, waitFor } from '@testing-library/react';
 import { DEFAULT_RENDER_OPTIONS } from '~/support/testHelpers';
 import filterConfig from '~/support/factories/filters';
 import { toFilterToolbarConfig } from '~/components/PrimaryToolbar/helpers/toFilterToolbarConfig';
+import useStateCallbacks from '~/hooks/useTableState/hooks/useStateCallbacks';
 
 import useFilterConfig from './useFilterConfig';
 
@@ -80,5 +81,45 @@ describe('useFilterConfig', () => {
     );
 
     expect(result.current.activeFilters).toEqual({});
+  });
+
+  it('provides a resetFilters callback that restores the initial active filters', async () => {
+    const initialActiveFilters = { title: ['initial title'] };
+
+    const { result } = renderHook(
+      () => ({
+        filters: useFilterConfig({
+          filters: {
+            filterConfig,
+            activeFilters: initialActiveFilters,
+          },
+        }),
+        callbacks: useStateCallbacks(),
+      }),
+      DEFAULT_RENDER_OPTIONS,
+    );
+
+    await waitFor(() =>
+      expect(result.current.filters.enableFilters).toBe(true),
+    );
+    await waitFor(() =>
+      expect(result.current.callbacks.current.resetFilters).toEqual(
+        expect.any(Function),
+      ),
+    );
+
+    expect(result.current.filters.activeFilters).toEqual(initialActiveFilters);
+
+    await act(async () =>
+      result.current.callbacks.current.setFilter('title', ['changed title']),
+    );
+
+    expect(result.current.filters.activeFilters).toEqual({
+      title: ['changed title'],
+    });
+
+    await act(async () => result.current.callbacks.current.resetFilters());
+
+    expect(result.current.filters.activeFilters).toEqual(initialActiveFilters);
   });
 });

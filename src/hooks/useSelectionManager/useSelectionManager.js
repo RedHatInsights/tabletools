@@ -55,7 +55,7 @@ const useSelectionManager = (selected, { withGroups = false } = {}) => {
         type: 'reset',
         withGroups,
         ...(group
-          ? { group, initialSelection: initialSelection.current[group] }
+          ? { group, initialSelection: initialSelection.current?.[group] }
           : { initialSelection: initialSelection.current }),
       });
     },
